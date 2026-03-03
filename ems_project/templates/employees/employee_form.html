@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Create Employee - Employee Management{% endblock %}
+
+{% block content %}
+<div class="ems-card">
+    <div class="ems-section-header">
+        <div>
+            <h2>Create Employee</h2>
+            <p class="ems-card-subtitle">Capture the employee details defined in your current form configuration.</p>
+        </div>
+        <div class="ems-section-actions">
+            <a href="{% url 'employees:employee_list' %}" class="ems-button secondary" style="text-decoration:none;">Back to list</a>
+        </div>
+    </div>
+    <form id="employee-form">
+        {% csrf_token %}
+        <div id="employee-fields">
+            {% for field in fields %}
+                <div class="ems-form-row">
+                    <label for="field_{{ forloop.counter0 }}">{{ field.label }}</label>
+                    {% if field.field_type == 'text' %}
+                        <input id="field_{{ forloop.counter0 }}" type="text" data-label="{{ field.label }}">
+                    {% elif field.field_type == 'number' %}
+                        <input id="field_{{ forloop.counter0 }}" type="number" data-label="{{ field.label }}">
+                    {% elif field.field_type == 'date' %}
+                        <input id="field_{{ forloop.counter0 }}" type="date" data-label="{{ field.label }}">
+                    {% elif field.field_type == 'password' %}
+                        <input id="field_{{ forloop.counter0 }}" type="password" data-label="{{ field.label }}">
+                    {% else %}
+                        <input id="field_{{ forloop.counter0 }}" type="text" data-label="{{ field.label }}">
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>No fields defined yet. Go to the <a href="{% url 'employees:form_builder' %}">Form Builder</a> first.</p>
+            {% endfor %}
+        </div>
+        <button class="ems-button" type="submit">Save Employee</button>
+    </form>
+    <div id="employee-form-message" style="margin-top: 10px; font-size: 0.9rem;"></div>
+</div>
+
+<script>
+    (function () {
+        const form = document.getElementById('employee-form');
+        const messageEl = document.getElementById('employee-form-message');
+
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const inputs = form.querySelectorAll('#employee-fields [data-label]');
+            const payload = {data: {}};
+            inputs.forEach(function (input) {
+                const label = input.getAttribute('data-label');
+                payload.data[label] = input.value;
+            });
+
+            fetch("{% url 'employees:employee_create_api' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie('csrftoken')
+                },
+                body: JSON.stringify(payload)
+            }).then(function (response) {
+                return response.json();
+            }).then(function (data) {
+                if (data.success) {
+                    messageEl.style.color = "#059669";
+                    messageEl.textContent = "Employee saved successfully.";
+                    form.reset();
+                } else {
+                    messageEl.style.color = "#b91c1c";
+                    messageEl.textContent = data.error || "Error saving employee.";
+                }
+            }).catch(function () {
+                messageEl.style.color = "#b91c1c";
+                messageEl.textContent = "Network error while saving employee.";
+            });
+        });
+    })();
+</script>
+{% endblock %}
+

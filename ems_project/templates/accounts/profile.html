@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Employee Management{% endblock %}
+
+{% block content %}
+<div class="ems-card" style="max-width: 720px; margin: 0 auto;">
+    <div class="ems-section-header">
+        <div>
+            <h2>Your profile</h2>
+            <p class="ems-card-subtitle">Keep your contact details up to date for HR and security notifications.</p>
+        </div>
+        <div class="ems-section-actions">
+            <a href="{% url 'accounts:change_password' %}" class="ems-button secondary" style="text-decoration: none;">Change password</a>
+            {% if not is_editing %}
+                <a href="?edit=1" class="ems-button" style="text-decoration:none;">Edit profile</a>
+            {% endif %}
+        </div>
+    </div>
+    {% if is_editing %}
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="ems-form-row">
+                <label>First name</label>
+                {{ form.first_name }}
+            </div>
+            <div class="ems-form-row">
+                <label>Last name</label>
+                {{ form.last_name }}
+            </div>
+            <div class="ems-form-row">
+                <label>Email</label>
+                {{ form.email }}
+            </div>
+            <div class="ems-form-row">
+                <label>Contact number</label>
+                {{ form.contact_number }}
+            </div>
+            <div class="ems-form-row">
+                <label>Job title</label>
+                {{ form.job_title }}
+            </div>
+            <div class="ems-form-row">
+                <label>Department</label>
+                {{ form.department }}
+            </div>
+            <div class="ems-form-row">
+                <label>Location</label>
+                {{ form.location }}
+            </div>
+            <div class="ems-form-row">
+                <label>Profile photo</label>
+                {{ form.photo }}
+            </div>
+            <button class="ems-button" type="submit">Save changes</button>
+            <a href="{% url 'accounts:profile' %}" class="ems-button secondary" style="margin-left:8px; text-decoration:none;">Cancel</a>
+        </form>
+    {% else %}
+        <div style="display:flex; gap:20px; align-items:flex-start; margin-top:4px;">
+            <div style="min-width:120px; text-align:center;">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" alt="Profile photo" style="width:110px; height:110px; border-radius:999px; object-fit:cover; box-shadow:0 10px 25px rgba(15,23,42,0.45);">
+                {% else %}
+                    <div style="width:110px; height:110px; border-radius:999px; background:linear-gradient(135deg,#4f46e5,#06b6d4); display:flex; align-items:center; justify-content:center; color:#e5e7eb; font-size:2.1rem; font-weight:600; box-shadow:0 10px 25px rgba(15,23,42,0.45); text-transform:uppercase;">
+                        {{ request.user.first_name|default:request.user.username|slice:":1" }}
+                    </div>
+                {% endif %}
+            </div>
+            <div>
+                <h3 style="margin:0 0 4px;">{{ request.user.get_full_name|default:request.user.username }}</h3>
+                {% if profile.job_title or profile.department %}
+                    <p class="ems-inline-text" style="margin:0 0 6px;">
+                        {{ profile.job_title }}{% if profile.job_title and profile.department %} · {% endif %}{{ profile.department }}
+                    </p>
+                {% endif %}
+                {% if profile.location %}
+                    <p class="ems-inline-text" style="margin:0 0 10px;">{{ profile.location }}</p>
+                {% endif %}
+                <dl style="margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:0.86rem; color:#4b5563;">
+                    <dt style="font-weight:500;">Email</dt>
+                    <dd style="margin:0;">{{ request.user.email|default:"—" }}</dd>
+                    <dt style="font-weight:500;">Contact</dt>
+                    <dd style="margin:0;">{{ profile.contact_number|default:"—" }}</dd>
+                    <dt style="font-weight:500;">Username</dt>
+                    <dd style="margin:0;">{{ request.user.username }}</dd>
+                </dl>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

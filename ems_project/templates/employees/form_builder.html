@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Form Builder - Employee Management{% endblock %}
+
+{% block content %}
+<div class="ems-card">
+    <div class="ems-section-header">
+        <div>
+            <h2>Employee Form Builder</h2>
+            <p class="ems-card-subtitle">Configure the labels and input types that will appear on your employee forms.</p>
+        </div>
+        <div class="ems-section-actions">
+            <span class="ems-chip">
+                <span>Drag handle ☰ to reorder</span>
+            </span>
+        </div>
+    </div>
+
+    <form id="form-builder-form" method="post">
+        {% csrf_token %}
+        <div id="field-list" style="border: 1px dashed #cbd5f5; border-radius: 10px; padding: 12px; background: #f9fafb;">
+            {% for field in fields %}
+                <div class="builder-row" draggable="true" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center; background: #fff; padding: 8px; border-radius: 10px; border: 1px solid #e5e7eb;">
+                    <span class="drag-handle" style="cursor: grab; padding: 0 6px;">☰</span>
+                    <input type="text" name="label[]" value="{{ field.label }}" placeholder="Label"
+                           style="flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid #d1d5db;">
+                    <select name="type[]" style="width: 160px; padding: 6px 8px; border-radius: 6px; border: 1px solid #d1d5db;">
+                        {% for value, label in field.FIELD_TYPES %}
+                            <option value="{{ value }}" {% if field.field_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="ems-button danger remove-row">X</button>
+                </div>
+            {% empty %}
+                <div class="builder-row" draggable="true" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center; background: #fff; padding: 8px; border-radius: 10px; border: 1px solid #e5e7eb;">
+                    <span class="drag-handle" style="cursor: grab; padding: 0 6px;">☰</span>
+                    <input type="text" name="label[]" placeholder="Label"
+                           style="flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid #d1d5db;">
+                    <select name="type[]" style="width: 160px; padding: 6px 8px; border-radius: 6px; border: 1px solid #d1d5db;">
+                        <option value="text">Text</option>
+                        <option value="number">Number</option>
+                        <option value="date">Date</option>
+                        <option value="password">Password</option>
+                    </select>
+                    <button type="button" class="ems-button danger remove-row">X</button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 12px; justify-content: space-between; align-items:center;">
+            <span class="ems-note">Fields are saved for all future employee records.</span>
+            <div>
+                <button id="add-field-btn" type="button" class="ems-button secondary">Add Field</button>
+                <button type="submit" class="ems-button">Save</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    (function () {
+        const container = document.getElementById('field-list');
+        const addBtn = document.getElementById('add-field-btn');
+
+        addBtn.addEventListener('click', function () {
+            const row = document.createElement('div');
+            row.className = 'builder-row';
+            row.draggable = true;
+            row.style.cssText = "display:flex;gap:8px;margin-bottom:8px;align-items:center;background:#fff;padding:8px;border-radius:8px;border:1px solid #e5e7eb;";
+            row.innerHTML = `
+                <span class="drag-handle" style="cursor: grab; padding: 0 6px;">☰</span>
+                <input type="text" name="label[]" placeholder="Label"
+                       style="flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid #d1d5db;">
+                <select name="type[]" style="width: 160px; padding: 6px 8px; border-radius: 6px; border: 1px solid #d1d5db;">
+                    <option value="text">Text</option>
+                    <option value="number">Number</option>
+                    <option value="date">Date</option>
+                    <option value="password">Password</option>
+                </select>
+                <button type="button" class="ems-button danger remove-row">X</button>
+            `;
+            container.appendChild(row);
+        });
+
+        container.addEventListener('click', function (e) {
+            if (e.target.classList.contains('remove-row')) {
+                e.target.closest('.builder-row').remove();
+            }
+        });
+
+        let dragSrcEl = null;
+        container.addEventListener('dragstart', function (e) {
+            const row = e.target.closest('.builder-row');
+            if (!row) return;
+            dragSrcEl = row;
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        container.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            const row = e.target.closest('.builder-row');
+            if (!row || row === dragSrcEl) return;
+            const rect = row.getBoundingClientRect();
+            const offset = e.clientY - rect.top;
+            if (offset > rect.height / 2) {
+                row.after(dragSrcEl);
+            } else {
+                row.before(dragSrcEl);
+            }
+        });
+    })();
+</script>
+{% endblock %}
+

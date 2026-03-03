@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Register - Employee Management{% endblock %}
+
+{% block content %}
+<div class="ems-auth-layout">
+    <section class="ems-auth-copy">
+        <h2>Create your workspace</h2>
+        <p>Set up an account for your HR or engineering team and start capturing structured employee data in minutes.</p>
+        <div class="ems-auth-metadata">
+            <span class="ems-auth-pill">Role agnostic</span>
+            <span class="ems-auth-pill">Fast onboarding</span>
+            <span class="ems-auth-pill">REST + UI</span>
+        </div>
+        <img src="{% static 'img/auth-illustration.svg' %}" alt="Workspace setup illustration"
+             class="ems-hero-illustration">
+    </section>
+
+    <section class="ems-card ems-auth-card">
+        <h2>Create an account</h2>
+        <p class="ems-card-subtitle">Only a few fields to get started.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="ems-form-row">
+                <label>Username</label>
+                {{ form.username }}
+            </div>
+            <div class="ems-form-row">
+                <label>Email</label>
+                {{ form.email }}
+            </div>
+            <div class="ems-form-row">
+                <label>Password</label>
+                {{ form.password }}
+            </div>
+            <div class="ems-form-row">
+                <label>Confirm Password</label>
+                {{ form.password_confirm }}
+            </div>
+            <button class="ems-button" type="submit">Register</button>
+        </form>
+        <p class="ems-inline-text" style="margin-top: 14px;">
+            Already have an account?
+            <a href="{% url 'accounts:login' %}">Login</a>
+        </p>
+    </section>
+</div>
+{% endblock %}
+

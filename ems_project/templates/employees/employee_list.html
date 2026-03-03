@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+{% load employee_extras %}
+
+{% block title %}Employees - Employee Management{% endblock %}
+
+{% block content %}
+<div class="ems-card">
+    <div class="ems-section-header">
+        <div>
+            <h2 style="margin:0;">Employees</h2>
+            <p class="ems-card-subtitle">Browse, filter, and maintain your employee records.</p>
+        </div>
+        <div class="ems-section-actions">
+            <span class="ems-chip">{{ employees|length }} record{{ employees|length|pluralize }}</span>
+            <a href="{% url 'employees:employee_create_page' %}" class="ems-button" style="text-decoration:none;">+ Create Employee</a>
+        </div>
+    </div>
+    <img src="{% static 'img/employees-illustration.svg' %}" alt="Employees overview illustration"
+         class="ems-hero-illustration" style="max-width: 360px; float: right; margin: 4px 0 16px 16px;">
+
+    <form method="get" style="margin-bottom: 16px;">
+        <h4 style="margin: 8px 0;">Search / Filter</h4>
+        {% for field in fields %}
+            <div class="ems-form-row">
+                <label>{{ field.label }}</label>
+                <input type="text" name="{{ field.label }}" value="{{ filters|get_item:field.label }}">
+            </div>
+        {% endfor %}
+        <button class="ems-button" type="submit">Apply Filters</button>
+    </form>
+
+    <table class="ems-table" style="margin-top:8px;">
+        <thead>
+        <tr>
+            {% for field in fields %}
+                <th style="text-align: left; border-bottom: 1px solid #e5e7eb; padding: 6px 4px;">{{ field.label }}</th>
+            {% endfor %}
+            <th style="border-bottom: 1px solid #e5e7eb; padding: 6px 4px;">Actions</th>
+        </tr>
+        </thead>
+        <tbody id="employee-list-body">
+        {% for employee in employees %}
+            <tr data-id="{{ employee.id }}">
+                {% for field in fields %}
+                    <td style="border-bottom: 1px solid #f3f4f6; padding: 6px 4px;">
+                        {{ employee.data|get_item:field.label }}
+                    </td>
+                {% endfor %}
+                <td style="border-bottom: 1px solid #f3f4f6; padding: 6px 4px;">
+                    <a href="{% url 'employees:employee_edit_page' employee.id %}" class="ems-button secondary" style="text-decoration: none; margin-right: 4px;">Edit</a>
+                    <button type="button" class="ems-button danger btn-delete" data-id="{{ employee.id }}">Delete</button>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="{{ fields|length|add:1 }}" style="padding: 10px;">No employees found.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    (function () {
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+
+        document.getElementById('employee-list-body').addEventListener('click', function (e) {
+            if (e.target.classList.contains('btn-delete')) {
+                const id = e.target.getAttribute('data-id');
+                if (!confirm('Delete this employee?')) {
+                    return;
+                }
+                fetch(`{% url 'employees:employee_delete_api' 0 %}`.replace('/0/', `/${id}/`), {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": getCookie('csrftoken')
+                    }
+                }).then(function (response) {
+                    return response.json();
+                }).then(function (data) {
+                    if (data.success) {
+                        const row = document.querySelector(`tr[data-id="${id}"]`);
+                        if (row) row.remove();
+                    } else {
+                        alert(data.error || 'Error deleting employee');
+                    }
+                }).catch(function () {
+                    alert('Network error while deleting employee.');
+                });
+            }
+        });
+    })();
+</script>
+{% endblock %}
+

@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Employee Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body class="ems-body">
+<div class="ems-shell">
+    <header class="ems-header">
+        <div class="ems-header-inner">
+            <div class="ems-brand">
+                <div class="ems-logo-mark">EM</div>
+                <div class="ems-brand-text">
+                    <span class="ems-brand-title">Employee Management</span>
+                    <span class="ems-brand-subtitle">Dynamic HR workspace</span>
+                </div>
+            </div>
+            <nav class="ems-nav">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'employees:employee_list' %}">Employees</a>
+                    <a href="{% url 'employees:form_builder' %}">Form Builder</a>
+                    <a href="{% url 'accounts:profile' %}">Profile</a>
+                    <a href="{% url 'accounts:logout' %}" class="ems-nav-logout">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Login</a>
+                    <a href="{% url 'accounts:register' %}" class="ems-nav-cta">Get started</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="ems-main">
+        {% if messages %}
+            <ul class="ems-messages">
+                {% for message in messages %}
+                    <li class="ems-message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="ems-footer">
+        <div class="ems-footer-inner">
+            <span>© {{ now|date:"Y" }} Employee Management System</span>
+            <span class="ems-footer-secondary">Secure · Configurable · API-driven</span>
+        </div>
+    </footer>
+</div>
+</body>
+</html>
+

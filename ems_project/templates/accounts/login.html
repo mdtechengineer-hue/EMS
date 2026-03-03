@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login - Employee Management{% endblock %}
+
+{% block content %}
+<div class="ems-auth-layout">
+    <section class="ems-auth-copy">
+        <h2>Welcome back</h2>
+        <p>Sign in to manage employee records, dynamic forms, and API access from a single workspace.</p>
+        <div class="ems-auth-metadata">
+            <span class="ems-auth-pill">Secure JWT API</span>
+            <span class="ems-auth-pill">Dynamic field builder</span>
+            <span class="ems-auth-pill">HR friendly UI</span>
+        </div>
+        <img src="{% static 'img/auth-illustration.svg' %}" alt="Secure employee management overview"
+             class="ems-hero-illustration">
+    </section>
+
+    <section class="ems-card ems-auth-card">
+        <h2>Login</h2>
+        <p class="ems-card-subtitle">Use your account credentials to continue.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="ems-form-row">
+                <label>Username</label>
+                {{ form.username }}
+            </div>
+            <div class="ems-form-row">
+                <label>Password</label>
+                {{ form.password }}
+            </div>
+            <button class="ems-button" type="submit">Login</button>
+        </form>
+        <p class="ems-inline-text" style="margin-top: 14px;">
+            Don't have an account?
+            <a href="{% url 'accounts:register' %}">Register</a>
+        </p>
+    </section>
+</div>
+{% endblock %}
+
